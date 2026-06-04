@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quality Issue Tracker</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#0f1117;color:#e0e0e0;padding:1rem}
+.header{display:flex;align-items:center;justify-content:space-between;margin-bottom:1.5rem;flex-wrap:wrap;gap:12px}
+.title{font-size:20px;font-weight:600;color:#fff}
+.subtitle{font-size:13px;color:#888;margin-top:2px}
+.btn{padding:8px 16px;border-radius:8px;border:1px solid #333;background:#1e2030;color:#e0e0e0;cursor:pointer;font-size:13px;display:inline-flex;align-items:center;gap:6px;transition:all 0.15s}
+.btn:hover{background:#2a2d3e;border-color:#555}
+.btn-primary{background:#185FA5;color:#E6F1FB;border-color:#185FA5}
+.btn-primary:hover{background:#0C447C}
+.btn-danger{background:#A32D2D;color:#FCEBEB;border-color:#A32D2D}
+.btn-danger:hover{background:#791F1F}
+.btn:disabled{opacity:0.5;cursor:not-allowed}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:12px;margin-bottom:1.5rem}
+.stat{background:#1e2030;border-radius:10px;padding:1rem;text-align:center;border:1px solid #2a2d3e}
+.stat-num{font-size:26px;font-weight:600;color:#fff}
+.stat-label{font-size:12px;color:#888;margin-top:4px}
+.filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-bottom:1.5rem;padding:1rem;background:#1e2030;border-radius:10px;border:1px solid #2a2d3e}
+.filters select,.filters input{width:100%;font-size:13px;background:#0f1117;color:#e0e0e0;border:1px solid #333;border-radius:6px;padding:6px 8px}
+.filter-label{font-size:11px;color:#888;margin-bottom:4px;text-transform:uppercase;letter-spacing:0.5px}
+.issue-list{display:flex;flex-direction:column;gap:10px}
+.issue-card{background:#1e2030;border:1px solid #2a2d3e;border-radius:10px;padding:1rem 1.25rem}
+.issue-card.nok{border-left:3px solid #E24B4A}
+.issue-card.ok{border-left:3px solid #639922}
+.issue-header{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.issue-meta{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.badge{font-size:11px;padding:3px 10px;border-radius:6px;font-weight:500}
+.badge-nok{background:#3d1a1a;color:#ff6b6b}
+.badge-ok{background:#1a3d1a;color:#6bcb6b}
+.badge-project{background:#1a2a3d;color:#6ba3ff}
+.badge-comp{background:#2a1a3d;color:#b06bff}
+.badge-test{background:#3d2a1a;color:#ffb06b}
+.issue-desc{font-size:14px;color:#aaa;margin-top:8px}
+.issue-photos{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.photo-thumb{width:72px;height:72px;border-radius:8px;border:1px solid #333;object-fit:cover;cursor:pointer}
+.photo-placeholder{width:72px;height:72px;border-radius:8px;border:1px dashed #333;display:flex;align-items:center;justify-content:center;color:#555;font-size:10px;text-align:center;flex-direction:column;gap:2px}
+.issue-actions{display:flex;gap:6px;margin-top:10px}
+.empty{text-align:center;padding:3rem;color:#555;font-size:14px}
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.7);display:flex;align-items:center;justify-content:center;z-index:1000;padding:1rem}
+.modal{background:#1e2030;border-radius:12px;border:1px solid #333;padding:1.5rem;width:100%;max-width:540px;max-height:90vh;overflow-y:auto}
+.modal-title{font-size:16px;font-weight:600;margin-bottom:1.25rem;color:#fff}
+.form-group{margin-bottom:1rem}
+.form-label{font-size:13px;color:#aaa;margin-bottom:6px;display:block}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+select,input,textarea{background:#0f1117;color:#e0e0e0;border:1px solid #333;border-radius:6px;padding:8px;width:100%;font-size:13px}
+textarea{resize:vertical}
+.photo-upload-area{border:1.5px dashed #333;border-radius:8px;padding:1rem;text-align:center;cursor:pointer;color:#888;font-size:13px}
+.photo-upload-area:hover{border-color:#555}
+.photo-preview-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.photo-preview{width:72px;height:72px;border-radius:8px;object-fit:cover;border:1px solid #333}
+.modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:1.25rem}
+.issue-title-text{font-size:15px;font-weight:500;color:#fff}
+.datetime-badge{font-size:12px;color:#888;margin-top:3px}
+.manage-section{margin-bottom:1.25rem;padding:1rem;background:#0f1117;border-radius:8px;border:1px solid #2a2d3e}
+.manage-title{font-size:13px;font-weight:500;margin-bottom:10px;color:#fff}
+.manage-subtitle{font-size:11px;color:#888;margin-bottom:8px}
+.tag-list{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+.tag-item{display:inline-flex;align-items:center;gap:4px;padding:4px 10px;background:#1e2030;border:1px solid #333;border-radius:6px;font-size:12px;color:#e0e0e0}
+.tag-remove{cursor:pointer;color:#888;font-size:16px;line-height:1}
+.tag-remove:hover{color:#E24B4A}
+.add-tag-row{display:flex;gap:6px}
+.add-tag-row input{flex:1}
+.project-tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+.project-tab{padding:4px 12px;border-radius:6px;border:1px solid #333;font-size:12px;cursor:pointer;background:#1e2030;color:#888}
+.project-tab.active{background:#185FA5;color:#E6F1FB;border-color:#185FA5}
+.cloud-status{display:inline-flex;align-items:center;gap:6px;font-size:12px;padding:4px 12px;border-radius:6px}
+.cloud-ok{background:#1a3d1a;color:#6bcb6b}
+.cloud-err{background:#3d1a1a;color:#ff6b6b}
+.cloud-loading{background:#1a2a3d;color:#6ba3ff}
+.spinner{display:inline-block;width:12px;height:12px;border:2px solid currentColor;border-top-color:transparent;border-radius:50%;animation:spin 0.6s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.required{color:#E24B4A}
+@media(max-width:600px){.form-row{grid-template-columns:1fr}.header{flex-direction:column;align-items:flex-start}}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div>
+    <div class="title">🛡️ Quality Issue Tracker</div>
+    <div class="subtitle">MIND Automotive / ACCU EMEA / ELBA</div>
+  </div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+    <span class="cloud-status cloud-loading" id="cloud-status"><span class="spinner"></span> Connecting...</span>
+    <button class="btn" onclick="showManage()">⚙️ Manage</button>
+    <button class="btn btn-primary" onclick="showAddModal()">+ Add Issue</button>
+  </div>
+</div>
+
+<div class="stats" id="stats"></div>
+
+<div class="filters">
+  <div><div class="filter-label">Project</div><select id="f-project" onchange="onFilterProjectChange()"><option value="">All</option></select></div>
+  <div><div class="filter-label">Component</div><select id="f-comp" onchange="renderList()"><option value="">All</option></select></div>
+  <div><div class="filter-label">Status</div>
+    <select id="f-status" onchange="renderList()">
+      <option value="">All</option><option value="NOK">NOK</option><option value="OK">OK</option>
+    </select>
+  </div>
+  <div><div class="filter-label">Issue type</div><select id="f-type" onchange="renderList()"><option value="">All</option></select></div>
+  <div><div class="filter-label">Test</div><select id="f-test" onchange="renderList()"><option value="">All</option></select></div>
+  <div><div class="filter-label">Date from</div><input type="date" id="f-from" onchange="renderList()"></div>
+  <div><div class="filter-label">Date to</div><input type="date" id="f-to" onchange="renderList()"></div>
+</div>
+
+<div class="issue-list" id="issue-list"></div>
+
+<!-- Add Modal -->
+<div id="modal-add" style="display:none" class="modal-overlay">
+  <div class="modal">
+    <div class="modal-title">+ New Issue</div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">Project <span class="required">*</span></label>
+        <select id="m-project" onchange="onModalProjectChange()"></select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Component <span class="required">*</span></label>
+        <select id="m-comp"></select>
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">Status <span class="required">*</span></label>
+        <select id="m-status"><option value="NOK">NOK</option><option value="OK">OK</option></select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Test / Station</label>
+        <select id="m-test"></select>
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Issue type <span class="required">*</span></label>
+      <select id="m-type" onchange="checkOther()"></select>
+      <div id="other-field" style="display:none;margin-top:6px">
+        <input type="text" id="m-other" placeholder="Describe the issue... *">
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Notes</label>
+      <textarea id="m-notes" rows="2"></textarea>
+    </div>
+    <div class="form-group">
+      <label class="form-label">📷 Photo OK</label>
+      <div class="photo-upload-area" onclick="document.getElementById('photo-ok').click()">Click to upload OK photo</div>
+      <input type="file" id="photo-ok" accept="image/*" style="display:none" onchange="previewPhoto('photo-ok','prev-ok')">
+      <div class="photo-preview-row"><img id="prev-ok" style="display:none" class="photo-preview"></div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">📷 Photo NOK</label>
+      <div class="photo-upload-area" onclick="document.getElementById('photo-nok').click()">Click to upload NOK photo</div>
+      <input type="file" id="photo-nok" accept="image/*" style="display:none" onchange="previewPhoto('photo-nok','prev-nok')">
+      <div class="photo-preview-row"><img id="prev-nok" style="display:none" class="photo-preview"></div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn" onclick="closeModal('modal-add')">Cancel</button>
+      <button class="btn btn-primary" id="btn-save" onclick="saveIssue()">✓ Save Issue</button>
+    </div>
+  </div>
+</div>
+
+<!-- Manage Modal -->
+<div id="modal-manage" style="display:none" class="modal-overlay">
+  <div class="modal">
+    <div class="modal-title">⚙️ Manage Lists</div>
+    <div class="manage-section">
+      <div class="manage-title">Projects</div>
+      <div class="tag-list" id="manage-projects"></div>
+      <div class="add-tag-row"><input type="text" id="new-project" placeholder="Add project..."><button class="btn" onclick="addProject()">+ Add</button></div>
+    </div>
+    <div class="manage-section">
+      <div class="manage-title">Components per project</div>
+      <div class="manage-subtitle">Select project to manage its components</div>
+      <div class="project-tabs" id="project-tabs"></div>
+      <div class="tag-list" id="manage-comps"></div>
+      <div class="add-tag-row"><input type="text" id="new-comp" placeholder="Add component..."><button class="btn" onclick="addComp()">+ Add</button></div>
+    </div>
+    <div class="manage-section">
+      <div class="manage-title">Issue types</div>
+      <div class="tag-list" id="manage-types"></div>
+      <div class="add-tag-row"><input type="text" id="new-type" placeholder="Add issue type..."><button class="btn" onclick="addSimple('issueTypes','new-type','manage-types')">+ Add</button></div>
+    </div>
+    <div class="manage-section">
+      <div class="manage-title">Tests / Stations</div>
+      <div class="tag-list" id="manage-tests"></div>
+      <div class="add-tag-row"><input type="text" id="new-test" placeholder="Add test/station..."><button class="btn" onclick="addSimple('tests','new-test','manage-tests')">+ Add</button></div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn" onclick="closeModal('modal-manage')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveConfigAndClose()">💾 Save & Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- Photo viewer -->
+<div id="modal-photo" style="display:none" class="modal-overlay" onclick="closeModal('modal-photo')">
+  <img id="modal-photo-img" style="max-width:90%;max-height:90vh;border-radius:10px">
+</div>
+
+<script>
+const API = 'https://script.google.com/macros/s/AKfycbzdKTvouX3f3bqV99jlHnV5iDxigEg6a3L08EQF_zjBqlo6nWiZ5KCkxsv2rAhaYyhZIQ/exec';
+
+const DEFAULT_CFG = {
+  projects: ['Twingo','Renault Trafic','Kangoo','Ducato'],
+  projectComponents: {
+    'Twingo': ['LED PES Bi-faza L','LED PES Bi-faza R','Heatsink Signaling L','Heatsink Signaling R','Driver Sub-Assy FR','Driver Module L','Driver Module R','LED Bi-Function L','LED Bi-Function R','Heatsink Sub-Assy L','Heatsink Sub-Assy R','Driver Sub-Assy XFK'],
+    'Renault Trafic': ['Heatsink Sub-Assy Comb FR Lamp L','Heatsink Sub-Assy Comb FR Lamp R','Driver Sub-Assy Comb FR Lamp'],
+    'Kangoo': [],
+    'Ducato': ['LB Module','HB Module','DRL Module L','DRL Module R','LDM Module']
+  },
+  issueTypes: ['Scratched','Missing part','Wrong assembly','Damaged','Contamination','Wrong orientation','Connector issue','Other'],
+  tests: ['Fotometrie','FCT','EOL','Visual inspection','Leak test','ESD test','Functional test','Other']
+};
+
+let cfg = JSON.parse(JSON.stringify(DEFAULT_CFG));
+let issues = [];
+let manageSelectedProject = null;
+
+function setStatus(cls, msg) {
+  const el = document.getElementById('cloud-status');
+  el.className = 'cloud-status ' + cls;
+  el.innerHTML = cls === 'cloud-loading' ? `<span class="spinner"></span> ${msg}` : msg;
+}
+
+async function apiGet(action) {
+  const r = await fetch(`${API}?action=${action}`);
+  return r.json();
+}
+
+async function apiPost(body) {
+  const r = await fetch(API, {method:'POST', body: JSON.stringify(body)});
+  return r.json();
+}
+
+async function loadAll() {
+  setStatus('cloud-loading', 'Connecting...');
+  try {
+    const res = await apiGet('getAll');
+    if (res.error) throw new Error(res.error);
+    issues = res.issues || [];
+    if (res.config && res.config.projects) {
+      cfg = res.config;
+      if (!cfg.projectComponents) cfg.projectComponents = DEFAULT_CFG.projectComponents;
+      if (!cfg.issueTypes) cfg.issueTypes = DEFAULT_CFG.issueTypes;
+      if (!cfg.tests) cfg.tests = DEFAULT_CFG.tests;
+    } else {
+      await apiPost({action:'saveConfig', ...cfg});
+    }
+    setStatus('cloud-ok', '☁️ Google Sheets');
+  } catch(e) {
+    setStatus('cloud-err', '⚠️ Offline mode');
+    try { const s = localStorage.getItem('qit_backup'); if(s){const d=JSON.parse(s);issues=d.issues||[];if(d.cfg)cfg=d.cfg;} } catch(e2){}
+  }
+  render();
+}
+
+function backup() {
+  try { localStorage.setItem('qit_backup', JSON.stringify({issues, cfg})); } catch(e){}
+}
+
+function fmtDT(ts) {
+  const d=new Date(ts), p=n=>String(n).padStart(2,'0');
+  return `${p(d.getDate())}.${p(d.getMonth()+1)}.${d.getFullYear()} ${p(d.getHours())}:${p(d.getMinutes())}`;
+}
+
+function comps(proj) { return cfg.projectComponents[proj] || []; }
+
+function checkOther() {
+  const v = document.getElementById('m-type').value;
+  document.getElementById('other-field').style.display = v==='Other' ? 'block' : 'none';
+  if (v!=='Other') document.getElementById('m-other').value = '';
+}
+
+function onModalProjectChange() {
+  const proj = document.getElementById('m-project').value;
+  const c = comps(proj);
+  document.getElementById('m-comp').innerHTML = c.length ? c.map(x=>`<option>${x}</option>`).join('') : '<option>— no components yet —</option>';
+}
+
+function onFilterProjectChange() {
+  const proj = document.getElementById('f-project').value;
+  const c = proj ? comps(proj) : [...new Set(Object.values(cfg.projectComponents).flat())];
+  document.getElementById('f-comp').innerHTML = '<option value="">All</option>' + c.map(x=>`<option>${x}</option>`).join('');
+  renderList();
+}
+
+function renderStats() {
+  const t=issues.length, nok=issues.filter(i=>i.status==='NOK').length, ok=issues.filter(i=>i.status==='OK').length;
+  const pr=[...new Set(issues.map(i=>i.project))].length;
+  document.getElementById('stats').innerHTML=`
+    <div class="stat"><div class="stat-num">${t}</div><div class="stat-label">Total</div></div>
+    <div class="stat"><div class="stat-num" style="color:#ff6b6b">${nok}</div><div class="stat-label">NOK</div></div>
+    <div class="stat"><div class="stat-num" style="color:#6bcb6b">${ok}</div><div class="stat-label">OK</div></div>
+    <div class="stat"><div class="stat-num">${pr}</div><div class="stat-label">Projects</div></div>`;
+}
+
+function renderFilters() {
+  const fp=document.getElementById('f-project'), cur=fp.value;
+  fp.innerHTML='<option value="">All</option>'+cfg.projects.map(p=>`<option>${p}</option>`).join('');
+  if(cur) fp.value=cur;
+  onFilterProjectChange();
+  document.getElementById('f-type').innerHTML='<option value="">All</option>'+cfg.issueTypes.map(t=>`<option>${t}</option>`).join('');
+  document.getElementById('f-test').innerHTML='<option value="">All</option>'+cfg.tests.map(t=>`<option>${t}</option>`).join('');
+  const mp=document.getElementById('m-project');
+  if(mp){mp.innerHTML=cfg.projects.map(p=>`<option>${p}</option>`).join('');onModalProjectChange();}
+  const mt=document.getElementById('m-type');
+  if(mt){mt.innerHTML=cfg.issueTypes.map(t=>`<option>${t}</option>`).join('');checkOther();}
+  const mte=document.getElementById('m-test');
+  if(mte) mte.innerHTML=['—',...cfg.tests].map(t=>`<option>${t}</option>`).join('');
+}
+
+function renderList() {
+  const fp=document.getElementById('f-project').value, fc=document.getElementById('f-comp').value;
+  const fs=document.getElementById('f-status').value, ft=document.getElementById('f-type').value;
+  const fte=document.getElementById('f-test').value, ff=document.getElementById('f-from').value, fto=document.getElementById('f-to').value;
+  let list=[...issues].sort((a,b)=>b.ts-a.ts);
+  if(fp) list=list.filter(i=>i.project===fp);
+  if(fc) list=list.filter(i=>i.component===fc);
+  if(fs) list=list.filter(i=>i.status===fs);
+  if(ft) list=list.filter(i=>i.type===ft);
+  if(fte) list=list.filter(i=>i.test===fte);
+  if(ff) list=list.filter(i=>new Date(i.ts)>=new Date(ff));
+  if(fto) list=list.filter(i=>new Date(i.ts)<=new Date(fto+'T23:59:59'));
+  const el=document.getElementById('issue-list');
+  if(!list.length){el.innerHTML='<div class="empty">✅ No issues found</div>';return;}
+  el.innerHTML=list.map(issue=>{
+    const tl=issue.type==='Other'&&issue.other?`Other — ${issue.other}`:issue.type;
+    return `<div class="issue-card ${issue.status.toLowerCase()}">
+      <div class="issue-header">
+        <div>
+          <div class="issue-title-text">${tl}</div>
+          <div class="datetime-badge">📅 ${fmtDT(issue.ts)}${issue.test&&issue.test!=='—'?` · 🧪 ${issue.test}`:''}</div>
+        </div>
+        <span class="badge badge-${issue.status.toLowerCase()}">${issue.status}</span>
+      </div>
+      <div class="issue-meta">
+        <span class="badge badge-project">🏭 ${issue.project}</span>
+        <span class="badge badge-comp">🔧 ${issue.component}</span>
+        ${issue.test&&issue.test!=='—'?`<span class="badge badge-test">🧪 ${issue.test}</span>`:''}
+      </div>
+      ${issue.notes?`<div class="issue-desc">${issue.notes}</div>`:''}
+      <div class="issue-photos">
+        ${issue.photoOk?`<div style="text-align:center"><img src="${issue.photoOk}" class="photo-thumb" onclick="openPhoto('${issue.photoOk}')"><div style="font-size:10px;color:#6bcb6b;margin-top:2px">OK</div></div>`:'<div class="photo-placeholder">📷<span>No OK</span></div>'}
+        ${issue.photoNok?`<div style="text-align:center"><img src="${issue.photoNok}" class="photo-thumb" onclick="openPhoto('${issue.photoNok}')"><div style="font-size:10px;color:#ff6b6b;margin-top:2px">NOK</div></div>`:'<div class="photo-placeholder">📷<span>No NOK</span></div>'}
+      </div>
+      <div class="issue-actions">
+        <button class="btn btn-danger" onclick="deleteIssue(${issue.id})" style="font-size:12px;padding:5px 10px">🗑 Delete</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function renderManage() {
+  document.getElementById('manage-projects').innerHTML=cfg.projects.map((p,i)=>`<span class="tag-item">${p}<span class="tag-remove" onclick="removeProject(${i})">×</span></span>`).join('');
+  document.getElementById('manage-types').innerHTML=cfg.issueTypes.map((t,i)=>`<span class="tag-item">${t}<span class="tag-remove" onclick="removeSimple('issueTypes',${i})">×</span></span>`).join('');
+  document.getElementById('manage-tests').innerHTML=cfg.tests.map((t,i)=>`<span class="tag-item">${t}<span class="tag-remove" onclick="removeSimple('tests',${i})">×</span></span>`).join('');
+  if(!manageSelectedProject&&cfg.projects.length) manageSelectedProject=cfg.projects[0];
+  document.getElementById('project-tabs').innerHTML=cfg.projects.map(p=>`<div class="project-tab ${p===manageSelectedProject?'active':''}" onclick="selectManageProject('${p}')">${p}</div>`).join('');
+  renderManageComps();
+}
+
+function selectManageProject(p){manageSelectedProject=p;renderManage();}
+
+function renderManageComps() {
+  const c=manageSelectedProject?(cfg.projectComponents[manageSelectedProject]||[]):[];
+  document.getElementById('manage-comps').innerHTML=c.length?c.map((x,i)=>`<span class="tag-item">${x}<span class="tag-remove" onclick="removeComp(${i})">×</span></span>`).join(''):'<span style="font-size:12px;color:#888">No components yet</span>';
+}
+
+function addProject(){
+  const v=document.getElementById('new-project').value.trim();
+  if(!v||cfg.projects.includes(v)) return;
+  cfg.projects.push(v); cfg.projectComponents[v]=[];
+  document.getElementById('new-project').value=''; renderManage(); renderFilters();
+}
+
+function removeProject(i){
+  const p=cfg.projects[i]; cfg.projects.splice(i,1); delete cfg.projectComponents[p];
+  if(manageSelectedProject===p) manageSelectedProject=cfg.projects[0]||null;
+  renderManage(); renderFilters();
+}
+
+function addComp(){
+  const v=document.getElementById('new-comp').value.trim();
+  if(!v||!manageSelectedProject) return;
+  if(!cfg.projectComponents[manageSelectedProject]) cfg.projectComponents[manageSelectedProject]=[];
+  if(!cfg.projectComponents[manageSelectedProject].includes(v)) cfg.projectComponents[manageSelectedProject].push(v);
+  document.getElementById('new-comp').value=''; renderManageComps(); renderFilters();
+}
+
+function removeComp(i){
+  if(!manageSelectedProject) return;
+  cfg.projectComponents[manageSelectedProject].splice(i,1); renderManageComps(); renderFilters();
+}
+
+function addSimple(key,inputId){
+  const v=document.getElementById(inputId).value.trim();
+  if(!v||cfg[key].includes(v)) return;
+  cfg[key].push(v); document.getElementById(inputId).value=''; renderManage(); renderFilters();
+}
+
+function removeSimple(key,i){ cfg[key].splice(i,1); renderManage(); renderFilters(); }
+
+async function saveConfigAndClose(){
+  setStatus('cloud-loading','Saving...');
+  try { await apiPost({action:'saveConfig',...cfg}); setStatus('cloud-ok','☁️ Google Sheets'); } catch(e){ setStatus('cloud-err','⚠️ Save failed'); }
+  backup(); closeModal('modal-manage');
+}
+
+function previewPhoto(inputId,previewId){
+  const file=document.getElementById(inputId).files[0]; if(!file) return;
+  const r=new FileReader(); r.onload=e=>{const img=document.getElementById(previewId);img.src=e.target.result;img.style.display='block';}; r.readAsDataURL(file);
+}
+
+function getPhotoData(inputId){
+  return new Promise(resolve=>{
+    const file=document.getElementById(inputId).files[0]; if(!file) return resolve(null);
+    const r=new FileReader(); r.onload=e=>resolve(e.target.result); r.readAsDataURL(file);
+  });
+}
+
+async function saveIssue(){
+  const type=document.getElementById('m-type').value, other=document.getElementById('m-other').value.trim();
+  if(type==='Other'&&!other){document.getElementById('m-other').style.borderColor='#E24B4A';document.getElementById('m-other').focus();return;}
+  document.getElementById('m-other').style.borderColor='';
+  const btn=document.getElementById('btn-save'); btn.disabled=true; btn.innerHTML='<span class="spinner"></span> Saving...';
+  const photoOk=await getPhotoData('photo-ok'), photoNok=await getPhotoData('photo-nok');
+  const issue={id:Date.now(),ts:Date.now(),project:document.getElementById('m-project').value,component:document.getElementById('m-comp').value,status:document.getElementById('m-status').value,test:document.getElementById('m-test').value,type,other,notes:document.getElementById('m-notes').value.trim(),photoOk,photoNok};
+  issues.push(issue); backup();
+  try { await apiPost({action:'addIssue',...issue}); setStatus('cloud-ok','☁️ Google Sheets'); } catch(e){ setStatus('cloud-err','⚠️ Saved locally'); }
+  btn.disabled=false; btn.innerHTML='✓ Save Issue';
+  closeModal('modal-add');
+  ['m-other','m-notes'].forEach(id=>document.getElementById(id).value='');
+  ['photo-ok','photo-nok'].forEach(id=>document.getElementById(id).value='');
+  ['prev-ok','prev-nok'].forEach(id=>document.getElementById(id).style.display='none');
+  document.getElementById('other-field').style.display='none';
+  render();
+}
+
+async function deleteIssue(id){
+  issues=issues.filter(i=>i.id!=id); backup(); render();
+  try { await apiPost({action:'deleteIssue',id}); setStatus('cloud-ok','☁️ Google Sheets'); } catch(e){ setStatus('cloud-err','⚠️ Delete local only'); }
+}
+
+function showAddModal(){renderFilters();document.getElementById('modal-add').style.display='flex';}
+function showManage(){renderManage();document.getElementById('modal-manage').style.display='flex';}
+function closeModal(id){document.getElementById(id).style.display='none';render();}
+function openPhoto(src){document.getElementById('modal-photo-img').src=src;document.getElementById('modal-photo').style.display='flex';}
+function render(){renderStats();renderFilters();renderList();}
+
+loadAll();
+</script>
+</body>
+</html>
