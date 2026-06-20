@@ -1,457 +1,886 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ro">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Quality Issue Tracker</title>
+<title>Sănătatea Mea</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
 <style>
+:root {
+  --bg: #0d0d14;
+  --bg2: #13131f;
+  --bg3: #1a1a2e;
+  --border: #2a2a45;
+  --border2: #3a3a55;
+  --text: #f0eeff;
+  --text2: #a09ec0;
+  --text3: #6b6a85;
+  --pink: #ff6eb4;
+  --pink2: #ff9ed4;
+  --purple: #b06bff;
+  --purple2: #d4a8ff;
+  --teal: #4ecdc4;
+  --red: #ff4f6e;
+  --green: #4ade80;
+  --orange: #ff9f43;
+  --yellow: #ffd93d;
+  --font: 'Space Grotesk', sans-serif;
+  --font2: 'Outfit', sans-serif;
+}
 *{box-sizing:border-box;margin:0;padding:0}
-body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#0f1117;color:#e0e0e0;padding:1rem}
-.header{display:flex;align-items:center;justify-content:space-between;margin-bottom:1.5rem;flex-wrap:wrap;gap:12px}
-.title{font-size:20px;font-weight:600;color:#fff}
-.subtitle{font-size:13px;color:#888;margin-top:2px}
-.btn{padding:8px 16px;border-radius:8px;border:1px solid #333;background:#1e2030;color:#e0e0e0;cursor:pointer;font-size:13px;display:inline-flex;align-items:center;gap:6px;transition:all 0.15s}
-.btn:hover{background:#2a2d3e;border-color:#555}
-.btn-primary{background:#185FA5;color:#E6F1FB;border-color:#185FA5}
-.btn-primary:hover{background:#0C447C}
-.btn-danger{background:#A32D2D;color:#FCEBEB;border-color:#A32D2D}
-.btn-danger:hover{background:#791F1F}
-.btn:disabled{opacity:0.5;cursor:not-allowed}
-.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:12px;margin-bottom:1.5rem}
-.stat{background:#1e2030;border-radius:10px;padding:1rem;text-align:center;border:1px solid #2a2d3e}
-.stat-num{font-size:26px;font-weight:600;color:#fff}
-.stat-label{font-size:12px;color:#888;margin-top:4px}
-.filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-bottom:1.5rem;padding:1rem;background:#1e2030;border-radius:10px;border:1px solid #2a2d3e}
-.filters select,.filters input{width:100%;font-size:13px;background:#0f1117;color:#e0e0e0;border:1px solid #333;border-radius:6px;padding:6px 8px}
-.filter-label{font-size:11px;color:#888;margin-bottom:4px;text-transform:uppercase;letter-spacing:0.5px}
-.issue-list{display:flex;flex-direction:column;gap:10px}
-.issue-card{background:#1e2030;border:1px solid #2a2d3e;border-radius:10px;padding:1rem 1.25rem}
-.issue-card.nok{border-left:3px solid #E24B4A}
-.issue-card.ok{border-left:3px solid #639922}
-.issue-header{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap}
-.issue-meta{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
-.badge{font-size:11px;padding:3px 10px;border-radius:6px;font-weight:500}
-.badge-nok{background:#3d1a1a;color:#ff6b6b}
-.badge-ok{background:#1a3d1a;color:#6bcb6b}
-.badge-project{background:#1a2a3d;color:#6ba3ff}
-.badge-comp{background:#2a1a3d;color:#b06bff}
-.badge-test{background:#3d2a1a;color:#ffb06b}
-.issue-desc{font-size:14px;color:#aaa;margin-top:8px}
-.issue-photos{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
-.photo-thumb{width:72px;height:72px;border-radius:8px;border:1px solid #333;object-fit:cover;cursor:pointer}
-.photo-placeholder{width:72px;height:72px;border-radius:8px;border:1px dashed #333;display:flex;align-items:center;justify-content:center;color:#555;font-size:10px;text-align:center;flex-direction:column;gap:2px}
-.issue-actions{display:flex;gap:6px;margin-top:10px}
-.empty{text-align:center;padding:3rem;color:#555;font-size:14px}
-.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.7);display:flex;align-items:center;justify-content:center;z-index:1000;padding:1rem}
-.modal{background:#1e2030;border-radius:12px;border:1px solid #333;padding:1.5rem;width:100%;max-width:540px;max-height:90vh;overflow-y:auto}
-.modal-title{font-size:16px;font-weight:600;margin-bottom:1.25rem;color:#fff}
-.form-group{margin-bottom:1rem}
-.form-label{font-size:13px;color:#aaa;margin-bottom:6px;display:block}
-.form-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-select,input,textarea{background:#0f1117;color:#e0e0e0;border:1px solid #333;border-radius:6px;padding:8px;width:100%;font-size:13px}
-textarea{resize:vertical}
-.photo-upload-area{border:1.5px dashed #333;border-radius:8px;padding:1rem;text-align:center;cursor:pointer;color:#888;font-size:13px}
-.photo-upload-area:hover{border-color:#555}
-.photo-preview-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
-.photo-preview{width:72px;height:72px;border-radius:8px;object-fit:cover;border:1px solid #333}
-.modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:1.25rem}
-.issue-title-text{font-size:15px;font-weight:500;color:#fff}
-.datetime-badge{font-size:12px;color:#888;margin-top:3px}
-.manage-section{margin-bottom:1.25rem;padding:1rem;background:#0f1117;border-radius:8px;border:1px solid #2a2d3e}
-.manage-title{font-size:13px;font-weight:500;margin-bottom:10px;color:#fff}
-.manage-subtitle{font-size:11px;color:#888;margin-bottom:8px}
-.tag-list{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
-.tag-item{display:inline-flex;align-items:center;gap:4px;padding:4px 10px;background:#1e2030;border:1px solid #333;border-radius:6px;font-size:12px;color:#e0e0e0}
-.tag-remove{cursor:pointer;color:#888;font-size:16px;line-height:1}
-.tag-remove:hover{color:#E24B4A}
-.add-tag-row{display:flex;gap:6px}
-.add-tag-row input{flex:1}
-.project-tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
-.project-tab{padding:4px 12px;border-radius:6px;border:1px solid #333;font-size:12px;cursor:pointer;background:#1e2030;color:#888}
-.project-tab.active{background:#185FA5;color:#E6F1FB;border-color:#185FA5}
-.cloud-status{display:inline-flex;align-items:center;gap:6px;font-size:12px;padding:4px 12px;border-radius:6px}
-.cloud-ok{background:#1a3d1a;color:#6bcb6b}
-.cloud-err{background:#3d1a1a;color:#ff6b6b}
-.cloud-loading{background:#1a2a3d;color:#6ba3ff}
-.spinner{display:inline-block;width:12px;height:12px;border:2px solid currentColor;border-top-color:transparent;border-radius:50%;animation:spin 0.6s linear infinite}
+body{font-family:var(--font);background:var(--bg);color:var(--text);min-height:100vh}
+
+/* HEADER */
+.app-header{background:linear-gradient(135deg,#1a0a2e 0%,#0d1a2e 50%,#1a0a1e 100%);border-bottom:1px solid var(--border);padding:1rem 1.25rem;position:sticky;top:0;z-index:100}
+.header-inner{display:flex;align-items:center;justify-content:space-between;max-width:900px;margin:0 auto}
+.logo{display:flex;align-items:center;gap:10px}
+.logo-icon{width:36px;height:36px;background:linear-gradient(135deg,var(--pink),var(--purple));border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px;box-shadow:0 0 20px rgba(255,110,180,0.3)}
+.logo-text{font-size:17px;font-weight:700;background:linear-gradient(135deg,var(--pink2),var(--purple2));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.logo-sub{font-size:11px;color:var(--text3);font-family:var(--font2)}
+.cloud-badge{display:inline-flex;align-items:center;gap:5px;font-size:11px;padding:4px 10px;border-radius:20px;background:var(--bg3);border:1px solid var(--border)}
+.cloud-badge.ok{border-color:rgba(78,205,196,0.3);color:var(--teal)}
+.cloud-badge.err{border-color:rgba(255,79,110,0.3);color:var(--red)}
+.cloud-badge.loading{border-color:rgba(176,107,255,0.3);color:var(--purple)}
+.spinner{display:inline-block;width:10px;height:10px;border:2px solid currentColor;border-top-color:transparent;border-radius:50%;animation:spin 0.7s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
-.required{color:#E24B4A}
-@media(max-width:600px){.form-row{grid-template-columns:1fr}.header{flex-direction:column;align-items:flex-start}}
+
+/* NAV TABS */
+.nav{display:flex;overflow-x:auto;scrollbar-width:none;border-bottom:1px solid var(--border);background:var(--bg2);padding:0 1.25rem}
+.nav::-webkit-scrollbar{display:none}
+.nav-btn{padding:12px 18px;font-size:13px;font-family:var(--font);color:var(--text3);background:none;border:none;border-bottom:2px solid transparent;cursor:pointer;white-space:nowrap;transition:all 0.2s;display:flex;align-items:center;gap:6px}
+.nav-btn:hover{color:var(--text2)}
+.nav-btn.active{color:var(--pink);border-bottom-color:var(--pink)}
+.nav-icon{font-size:15px}
+
+/* MAIN */
+.main{max-width:900px;margin:0 auto;padding:1.25rem}
+.tab-content{display:none}
+.tab-content.active{display:block}
+
+/* STATS GRID */
+.stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:1.25rem}
+.stat-card{background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:1rem;text-align:center;position:relative;overflow:hidden}
+.stat-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px}
+.stat-card.pink::before{background:linear-gradient(90deg,var(--pink),var(--purple))}
+.stat-card.teal::before{background:linear-gradient(90deg,var(--teal),#38b2ac)}
+.stat-card.orange::before{background:linear-gradient(90deg,var(--orange),var(--yellow))}
+.stat-card.green::before{background:linear-gradient(90deg,var(--green),var(--teal))}
+.stat-num{font-size:22px;font-weight:700;color:var(--text)}
+.stat-unit{font-size:11px;color:var(--text3);margin-left:2px}
+.stat-label{font-size:11px;color:var(--text3);margin-top:4px;font-family:var(--font2)}
+
+/* SECTION */
+.section{background:var(--bg2);border:1px solid var(--border);border-radius:14px;padding:1.25rem;margin-bottom:1rem}
+.section-title{font-size:13px;font-weight:600;color:var(--text2);text-transform:uppercase;letter-spacing:0.8px;margin-bottom:1rem;display:flex;align-items:center;gap:8px}
+.section-title span{font-size:16px}
+
+/* MACRO BARS */
+.macro-bar{margin-bottom:12px}
+.macro-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;font-size:13px}
+.macro-name{color:var(--text2);font-family:var(--font2)}
+.macro-val{color:var(--text);font-weight:600}
+.macro-target{color:var(--text3);font-size:11px}
+.bar-track{height:6px;background:var(--bg3);border-radius:3px;overflow:hidden}
+.bar-fill{height:100%;border-radius:3px;transition:width 0.5s ease}
+.bar-protein{background:linear-gradient(90deg,var(--pink),var(--purple))}
+.bar-carbs{background:linear-gradient(90deg,var(--orange),var(--yellow))}
+.bar-fat{background:linear-gradient(90deg,var(--teal),#38b2ac)}
+.bar-cal{background:linear-gradient(90deg,var(--purple),var(--pink))}
+
+/* FOOD LOG */
+.food-log{display:flex;flex-direction:column;gap:8px}
+.food-item{display:flex;align-items:center;justify-content:space-between;padding:10px 12px;background:var(--bg3);border-radius:10px;border:1px solid var(--border)}
+.food-name{font-size:14px;color:var(--text);font-family:var(--font2)}
+.food-meta{font-size:11px;color:var(--text3);margin-top:2px}
+.food-kcal{font-size:13px;font-weight:600;color:var(--pink)}
+.food-delete{background:none;border:none;color:var(--text3);cursor:pointer;font-size:16px;padding:4px}
+.food-delete:hover{color:var(--red)}
+.meal-label{font-size:11px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:0.8px;margin:10px 0 5px;padding-left:2px;font-family:var(--font2)}
+
+/* ANALIZE */
+.analize-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px}
+.analiza-card{background:var(--bg3);border-radius:10px;padding:10px 12px;border:1px solid var(--border);position:relative}
+.analiza-name{font-size:12px;color:var(--text3);margin-bottom:4px;font-family:var(--font2)}
+.analiza-val{font-size:18px;font-weight:700;color:var(--text)}
+.analiza-unit{font-size:11px;color:var(--text3);margin-left:2px}
+.analiza-ref{font-size:10px;color:var(--text3);margin-top:3px}
+.analiza-status{display:inline-block;width:8px;height:8px;border-radius:50%;position:absolute;top:10px;right:10px}
+.status-ok{background:var(--green);box-shadow:0 0 6px var(--green)}
+.status-warn{background:var(--orange);box-shadow:0 0 6px var(--orange)}
+.status-bad{background:var(--red);box-shadow:0 0 6px var(--red)}
+
+/* MASURATORI */
+.masuratori-list{display:flex;flex-direction:column;gap:8px}
+.masuratoare-row{display:flex;align-items:center;justify-content:space-between;padding:10px 12px;background:var(--bg3);border-radius:10px;border:1px solid var(--border)}
+.masuratoare-label{font-size:13px;color:var(--text2);font-family:var(--font2)}
+.masuratoare-val{font-size:15px;font-weight:700;color:var(--pink)}
+.masuratoare-date{font-size:10px;color:var(--text3);margin-top:2px}
+
+/* MEDICAMENTE */
+.med-list{display:flex;flex-direction:column;gap:8px}
+.med-card{display:flex;align-items:center;gap:12px;padding:12px;background:var(--bg3);border-radius:10px;border:1px solid var(--border)}
+.med-icon{width:38px;height:38px;border-radius:10px;background:linear-gradient(135deg,var(--purple),var(--pink));display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
+.med-info{flex:1}
+.med-name{font-size:14px;font-weight:600;color:var(--text);font-family:var(--font2)}
+.med-schedule{font-size:12px;color:var(--text3);margin-top:2px}
+.med-next{font-size:11px;color:var(--purple2);margin-top:3px}
+.med-taken{background:none;border:1px solid var(--border);color:var(--text3);padding:5px 10px;border-radius:6px;font-size:11px;cursor:pointer;transition:all 0.2s;font-family:var(--font)}
+.med-taken.done{background:rgba(74,222,128,0.1);border-color:rgba(74,222,128,0.3);color:var(--green)}
+.med-delete{background:none;border:none;color:var(--text3);cursor:pointer;font-size:14px;padding:4px}
+.med-delete:hover{color:var(--red)}
+
+/* BUTTONS */
+.btn{padding:8px 16px;border-radius:8px;border:1px solid var(--border);background:var(--bg3);color:var(--text);cursor:pointer;font-size:13px;font-family:var(--font);display:inline-flex;align-items:center;gap:6px;transition:all 0.2s}
+.btn:hover{border-color:var(--border2)}
+.btn-primary{background:linear-gradient(135deg,var(--pink),var(--purple));border:none;color:white;font-weight:600}
+.btn-primary:hover{opacity:0.9;transform:translateY(-1px);box-shadow:0 4px 20px rgba(255,110,180,0.3)}
+.btn-sm{padding:5px 10px;font-size:12px}
+.btn:disabled{opacity:0.5;cursor:not-allowed;transform:none}
+.add-btn-row{display:flex;justify-content:flex-end;margin-bottom:1rem}
+
+/* MODAL */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.8);display:flex;align-items:flex-end;justify-content:center;z-index:1000;padding:0}
+.modal{background:var(--bg2);border-radius:20px 20px 0 0;border:1px solid var(--border);border-bottom:none;padding:1.5rem;width:100%;max-width:600px;max-height:90vh;overflow-y:auto}
+@media(min-width:600px){.modal-overlay{align-items:center;padding:1rem}.modal{border-radius:16px;border:1px solid var(--border)}}
+.modal-handle{width:40px;height:4px;background:var(--border2);border-radius:2px;margin:0 auto 1.25rem;display:block}
+.modal-title{font-size:16px;font-weight:700;margin-bottom:1.25rem;background:linear-gradient(135deg,var(--pink2),var(--purple2));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.form-group{margin-bottom:1rem}
+.form-label{font-size:12px;color:var(--text3);margin-bottom:5px;display:block;text-transform:uppercase;letter-spacing:0.5px;font-family:var(--font2)}
+input,select,textarea{background:var(--bg3);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:10px 12px;width:100%;font-size:14px;font-family:var(--font);transition:border-color 0.2s}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--pink)}
+textarea{resize:vertical}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.form-row-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:1.25rem}
+.section-divider{font-size:11px;font-weight:600;color:var(--purple2);text-transform:uppercase;letter-spacing:1px;margin:1.25rem 0 0.75rem;padding-bottom:4px;border-bottom:1px solid var(--border);font-family:var(--font2)}
+
+/* EMPTY */
+.empty{text-align:center;padding:2.5rem 1rem;color:var(--text3);font-size:14px;font-family:var(--font2)}
+.empty-icon{font-size:36px;display:block;margin-bottom:10px;opacity:0.5}
+
+/* DATE NAV */
+.date-nav{display:flex;align-items:center;gap:10px;margin-bottom:1rem}
+.date-nav button{background:var(--bg3);border:1px solid var(--border);color:var(--text2);width:32px;height:32px;border-radius:8px;cursor:pointer;font-size:16px;display:flex;align-items:center;justify-content:center}
+.date-nav button:hover{border-color:var(--border2)}
+.date-nav .date-label{flex:1;text-align:center;font-size:14px;font-weight:600;color:var(--text);font-family:var(--font2)}
+
+/* MANAGE */
+.manage-section{background:var(--bg2);border:1px solid var(--border);border-radius:14px;padding:1.25rem;margin-bottom:1rem}
+.manage-title{font-size:13px;font-weight:600;color:var(--text2);text-transform:uppercase;letter-spacing:0.8px;margin-bottom:1rem}
+.tag-list{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.tag-item{display:inline-flex;align-items:center;gap:6px;padding:5px 12px;background:var(--bg3);border:1px solid var(--border);border-radius:20px;font-size:12px;color:var(--text2);font-family:var(--font2)}
+.tag-remove{cursor:pointer;color:var(--text3);font-size:14px;line-height:1}
+.tag-remove:hover{color:var(--red)}
+.add-tag-row{display:flex;gap:8px}
+.add-tag-row input{flex:1}
+
+/* BARCHART */
+.chart-bars{display:flex;align-items:flex-end;gap:6px;height:80px;padding:0 4px}
+.chart-bar-wrap{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px}
+.chart-bar{width:100%;border-radius:4px 4px 0 0;background:linear-gradient(180deg,var(--pink),var(--purple));min-height:2px;transition:height 0.5s ease}
+.chart-bar-label{font-size:9px;color:var(--text3);font-family:var(--font2);white-space:nowrap}
+
+/* IMC */
+.imc-display{text-align:center;padding:1rem 0}
+.imc-val{font-size:48px;font-weight:700;background:linear-gradient(135deg,var(--pink),var(--purple));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.imc-label{font-size:14px;color:var(--text2);margin-top:4px;font-family:var(--font2)}
+
+@media(max-width:500px){.form-row,.form-row-3{grid-template-columns:1fr}.stats-grid{grid-template-columns:repeat(2,1fr)}}
 </style>
 </head>
 <body>
 
-<div class="header">
-  <div>
-    <div class="title">🛡️ Quality Issue Tracker</div>
-    <div class="subtitle">MIND Automotive / ACCU EMEA / ELBA</div>
+<header class="app-header">
+  <div class="header-inner">
+    <div class="logo">
+      <div class="logo-icon">🌸</div>
+      <div>
+        <div class="logo-text">Sănătatea Mea</div>
+        <div class="logo-sub">Jurnal personal de sănătate</div>
+      </div>
+    </div>
+    <span class="cloud-badge loading" id="cloud-status"><span class="spinner"></span> Conectare...</span>
   </div>
-  <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
-    <span class="cloud-status cloud-loading" id="cloud-status"><span class="spinner"></span> Connecting...</span>
-    <button class="btn" onclick="showManage()">⚙️ Manage</button>
-    <button class="btn btn-primary" onclick="showAddModal()">+ Add Issue</button>
+</header>
+
+<nav class="nav">
+  <button class="nav-btn active" onclick="switchTab('jurnal')"><span class="nav-icon">🥗</span> Jurnal</button>
+  <button class="nav-btn" onclick="switchTab('masuratori')"><span class="nav-icon">⚖️</span> Măsurători</button>
+  <button class="nav-btn" onclick="switchTab('analize')"><span class="nav-icon">🩺</span> Analize</button>
+  <button class="nav-btn" onclick="switchTab('medicamente')"><span class="nav-icon">💊</span> Medicamente</button>
+  <button class="nav-btn" onclick="switchTab('setari')"><span class="nav-icon">⚙️</span> Setări</button>
+</nav>
+
+<main class="main">
+
+<!-- JURNAL TAB -->
+<div id="tab-jurnal" class="tab-content active">
+  <div class="date-nav">
+    <button onclick="changeDay(-1)">‹</button>
+    <div class="date-label" id="date-label"></div>
+    <button onclick="changeDay(1)">›</button>
+  </div>
+
+  <div class="stats-grid">
+    <div class="stat-card pink">
+      <div><span class="stat-num" id="s-kcal">0</span><span class="stat-unit">kcal</span></div>
+      <div class="stat-label">din 1600 kcal</div>
+    </div>
+    <div class="stat-card pink">
+      <div><span class="stat-num" id="s-prot">0</span><span class="stat-unit">g</span></div>
+      <div class="stat-label">Proteine / 130g</div>
+    </div>
+    <div class="stat-card orange">
+      <div><span class="stat-num" id="s-carb">0</span><span class="stat-unit">g</span></div>
+      <div class="stat-label">Carbohidrați / 100g</div>
+    </div>
+    <div class="stat-card teal">
+      <div><span class="stat-num" id="s-fat">0</span><span class="stat-unit">g</span></div>
+      <div class="stat-label">Grăsimi / 75g</div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title"><span>📊</span> Progres macro</div>
+    <div class="macro-bar">
+      <div class="macro-header"><span class="macro-name">Calorii</span><span><span class="macro-val" id="b-kcal">0</span><span class="macro-target"> / 1600 kcal</span></span></div>
+      <div class="bar-track"><div class="bar-fill bar-cal" id="bar-kcal" style="width:0%"></div></div>
+    </div>
+    <div class="macro-bar">
+      <div class="macro-header"><span class="macro-name">Proteine</span><span><span class="macro-val" id="b-prot">0</span><span class="macro-target"> / 130g</span></span></div>
+      <div class="bar-track"><div class="bar-fill bar-protein" id="bar-prot" style="width:0%"></div></div>
+    </div>
+    <div class="macro-bar">
+      <div class="macro-header"><span class="macro-name">Carbohidrați</span><span><span class="macro-val" id="b-carb">0</span><span class="macro-target"> / 100g</span></span></div>
+      <div class="bar-track"><div class="bar-fill bar-carbs" id="bar-carb" style="width:0%"></div></div>
+    </div>
+    <div class="macro-bar">
+      <div class="macro-header"><span class="macro-name">Grăsimi</span><span><span class="macro-val" id="b-fat">0</span><span class="macro-target"> / 75g</span></span></div>
+      <div class="bar-track"><div class="bar-fill bar-fat" id="bar-fat" style="width:0%"></div></div>
+    </div>
+  </div>
+
+  <div class="add-btn-row">
+    <button class="btn btn-primary" onclick="showFoodModal()">+ Adaugă aliment</button>
+  </div>
+
+  <div id="food-log-container"></div>
+</div>
+
+<!-- MASURATORI TAB -->
+<div id="tab-masuratori" class="tab-content">
+  <div class="add-btn-row">
+    <button class="btn btn-primary" onclick="showMasuratoareModal()">+ Adaugă măsurătoare</button>
+  </div>
+
+  <div class="section">
+    <div class="section-title"><span>📈</span> Evoluție greutate</div>
+    <div class="chart-bars" id="weight-chart"></div>
+  </div>
+
+  <div class="section">
+    <div class="section-title"><span>🧮</span> IMC curent</div>
+    <div class="imc-display" id="imc-display">
+      <div class="imc-val">—</div>
+      <div class="imc-label">Adaugă greutatea pentru calcul</div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title"><span>📏</span> Ultimele măsurători</div>
+    <div class="masuratori-list" id="masuratori-list">
+      <div class="empty"><span class="empty-icon">⚖️</span>Nicio măsurătoare încă</div>
+    </div>
   </div>
 </div>
 
-<div class="stats" id="stats"></div>
-
-<div class="filters">
-  <div><div class="filter-label">Project</div><select id="f-project" onchange="onFilterProjectChange()"><option value="">All</option></select></div>
-  <div><div class="filter-label">Component</div><select id="f-comp" onchange="renderList()"><option value="">All</option></select></div>
-  <div><div class="filter-label">Status</div>
-    <select id="f-status" onchange="renderList()">
-      <option value="">All</option><option value="NOK">NOK</option><option value="OK">OK</option>
-    </select>
+<!-- ANALIZE TAB -->
+<div id="tab-analize" class="tab-content">
+  <div class="add-btn-row">
+    <button class="btn btn-primary" onclick="showAnalizaModal()">+ Adaugă analiză</button>
   </div>
-  <div><div class="filter-label">Issue type</div><select id="f-type" onchange="renderList()"><option value="">All</option></select></div>
-  <div><div class="filter-label">Test</div><select id="f-test" onchange="renderList()"><option value="">All</option></select></div>
-  <div><div class="filter-label">Date from</div><input type="date" id="f-from" onchange="renderList()"></div>
-  <div><div class="filter-label">Date to</div><input type="date" id="f-to" onchange="renderList()"></div>
+
+  <div class="section">
+    <div class="section-title"><span>🔬</span> Profil metabolic (HOMA)</div>
+    <div class="analize-grid" id="analize-homa"></div>
+  </div>
+
+  <div class="section">
+    <div class="section-title"><span>🩸</span> Ficat & Hepatită B</div>
+    <div class="analize-grid" id="analize-ficat"></div>
+  </div>
+
+  <div class="section">
+    <div class="section-title"><span>💉</span> Alte analize</div>
+    <div class="analize-grid" id="analize-alte"></div>
+  </div>
 </div>
 
-<div class="issue-list" id="issue-list"></div>
+<!-- MEDICAMENTE TAB -->
+<div id="tab-medicamente" class="tab-content">
+  <div class="add-btn-row">
+    <button class="btn btn-primary" onclick="showMedModal()">+ Adaugă medicament</button>
+  </div>
+  <div class="med-list" id="med-list">
+    <div class="empty"><span class="empty-icon">💊</span>Niciun medicament adăugat</div>
+  </div>
+</div>
 
-<!-- Add Modal -->
-<div id="modal-add" style="display:none" class="modal-overlay">
+<!-- SETARI TAB -->
+<div id="tab-setari" class="tab-content">
+  <div class="manage-section">
+    <div class="manage-title">👤 Profil</div>
+    <div class="form-row">
+      <div class="form-group"><label class="form-label">Înălțime (cm)</label><input type="number" id="set-height" value="175" onchange="saveProfile()"></div>
+      <div class="form-group"><label class="form-label">Vârstă</label><input type="number" id="set-age" value="35" onchange="saveProfile()"></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label class="form-label">Țintă calorii (kcal)</label><input type="number" id="set-kcal" value="1600" onchange="saveProfile()"></div>
+      <div class="form-group"><label class="form-label">Țintă proteine (g)</label><input type="number" id="set-prot" value="130" onchange="saveProfile()"></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label class="form-label">Țintă carbohidrați (g)</label><input type="number" id="set-carb" value="100" onchange="saveProfile()"></div>
+      <div class="form-group"><label class="form-label">Țintă grăsimi (g)</label><input type="number" id="set-fat" value="75" onchange="saveProfile()"></div>
+    </div>
+  </div>
+  <div class="manage-section">
+    <div class="manage-title">🍽️ Alimente frecvente</div>
+    <div class="tag-list" id="manage-foods"></div>
+    <div class="add-tag-row">
+      <input type="text" id="new-food-name" placeholder="Nume aliment">
+      <input type="number" id="new-food-kcal" placeholder="kcal" style="width:80px">
+      <button class="btn" onclick="addFreqFood()">+ Add</button>
+    </div>
+  </div>
+  <div style="display:flex;justify-content:flex-end;margin-top:1rem">
+    <button class="btn btn-primary" onclick="saveToCloud()">☁️ Salvează în cloud</button>
+  </div>
+</div>
+
+</main>
+
+<!-- FOOD MODAL -->
+<div id="modal-food" style="display:none" class="modal-overlay">
   <div class="modal">
-    <div class="modal-title">+ New Issue</div>
-    <div class="form-row">
-      <div class="form-group">
-        <label class="form-label">Project <span class="required">*</span></label>
-        <select id="m-project" onchange="onModalProjectChange()"></select>
-      </div>
-      <div class="form-group">
-        <label class="form-label">Component <span class="required">*</span></label>
-        <select id="m-comp"></select>
-      </div>
-    </div>
-    <div class="form-row">
-      <div class="form-group">
-        <label class="form-label">Status <span class="required">*</span></label>
-        <select id="m-status"><option value="NOK">NOK</option><option value="OK">OK</option></select>
-      </div>
-      <div class="form-group">
-        <label class="form-label">Test / Station</label>
-        <select id="m-test"></select>
-      </div>
+    <span class="modal-handle"></span>
+    <div class="modal-title">🥗 Adaugă aliment</div>
+    <div class="form-group">
+      <label class="form-label">Masă</label>
+      <select id="f-masa">
+        <option value="Mic dejun">🌅 Mic dejun</option>
+        <option value="Prânz">☀️ Prânz</option>
+        <option value="Cină">🌙 Cină</option>
+        <option value="Gustare">🍎 Gustare</option>
+      </select>
     </div>
     <div class="form-group">
-      <label class="form-label">Issue type <span class="required">*</span></label>
-      <select id="m-type" onchange="checkOther()"></select>
-      <div id="other-field" style="display:none;margin-top:6px">
-        <input type="text" id="m-other" placeholder="Describe the issue... *">
-      </div>
+      <label class="form-label">Nume aliment</label>
+      <input type="text" id="f-name" placeholder="ex: Piept pui la grătar" list="food-suggestions">
+      <datalist id="food-suggestions"></datalist>
     </div>
-    <div class="form-group">
-      <label class="form-label">Notes</label>
-      <textarea id="m-notes" rows="2"></textarea>
+    <div class="form-row-3">
+      <div class="form-group"><label class="form-label">Cantitate (g)</label><input type="number" id="f-qty" placeholder="150" oninput="calcFoodMacros()"></div>
+      <div class="form-group"><label class="form-label">kcal/100g</label><input type="number" id="f-kcal100" placeholder="165" oninput="calcFoodMacros()"></div>
+      <div class="form-group"><label class="form-label">Total kcal</label><input type="number" id="f-kcal" placeholder="0"></div>
     </div>
-    <div class="form-group">
-      <label class="form-label">📷 Photo OK</label>
-      <div class="photo-upload-area" onclick="document.getElementById('photo-ok').click()">Click to upload OK photo</div>
-      <input type="file" id="photo-ok" accept="image/*" style="display:none" onchange="previewPhoto('photo-ok','prev-ok')">
-      <div class="photo-preview-row"><img id="prev-ok" style="display:none" class="photo-preview"></div>
-    </div>
-    <div class="form-group">
-      <label class="form-label">📷 Photo NOK</label>
-      <div class="photo-upload-area" onclick="document.getElementById('photo-nok').click()">Click to upload NOK photo</div>
-      <input type="file" id="photo-nok" accept="image/*" style="display:none" onchange="previewPhoto('photo-nok','prev-nok')">
-      <div class="photo-preview-row"><img id="prev-nok" style="display:none" class="photo-preview"></div>
+    <div class="form-row-3">
+      <div class="form-group"><label class="form-label">Proteine (g)</label><input type="number" id="f-prot" placeholder="0"></div>
+      <div class="form-group"><label class="form-label">Carbo (g)</label><input type="number" id="f-carb" placeholder="0"></div>
+      <div class="form-group"><label class="form-label">Grăsimi (g)</label><input type="number" id="f-fat" placeholder="0"></div>
     </div>
     <div class="modal-actions">
-      <button class="btn" onclick="closeModal('modal-add')">Cancel</button>
-      <button class="btn btn-primary" id="btn-save" onclick="saveIssue()">✓ Save Issue</button>
+      <button class="btn" onclick="closeModal('modal-food')">Anulează</button>
+      <button class="btn btn-primary" onclick="saveFood()">✓ Adaugă</button>
     </div>
   </div>
 </div>
 
-<!-- Manage Modal -->
-<div id="modal-manage" style="display:none" class="modal-overlay">
+<!-- MASURATOARE MODAL -->
+<div id="modal-masuratoare" style="display:none" class="modal-overlay">
   <div class="modal">
-    <div class="modal-title">⚙️ Manage Lists</div>
-    <div class="manage-section">
-      <div class="manage-title">Projects</div>
-      <div class="tag-list" id="manage-projects"></div>
-      <div class="add-tag-row"><input type="text" id="new-project" placeholder="Add project..."><button class="btn" onclick="addProject()">+ Add</button></div>
+    <span class="modal-handle"></span>
+    <div class="modal-title">⚖️ Adaugă măsurătoare</div>
+    <div class="form-row">
+      <div class="form-group"><label class="form-label">Data</label><input type="date" id="m-date"></div>
+      <div class="form-group"><label class="form-label">Greutate (kg)</label><input type="number" id="m-weight" placeholder="88" step="0.1"></div>
     </div>
-    <div class="manage-section">
-      <div class="manage-title">Components per project</div>
-      <div class="manage-subtitle">Select project to manage its components</div>
-      <div class="project-tabs" id="project-tabs"></div>
-      <div class="tag-list" id="manage-comps"></div>
-      <div class="add-tag-row"><input type="text" id="new-comp" placeholder="Add component..."><button class="btn" onclick="addComp()">+ Add</button></div>
+    <div class="form-row">
+      <div class="form-group"><label class="form-label">Talie (cm)</label><input type="number" id="m-waist" placeholder="80" step="0.5"></div>
+      <div class="form-group"><label class="form-label">Șolduri (cm)</label><input type="number" id="m-hips" placeholder="100" step="0.5"></div>
     </div>
-    <div class="manage-section">
-      <div class="manage-title">Issue types</div>
-      <div class="tag-list" id="manage-types"></div>
-      <div class="add-tag-row"><input type="text" id="new-type" placeholder="Add issue type..."><button class="btn" onclick="addSimple('issueTypes','new-type','manage-types')">+ Add</button></div>
-    </div>
-    <div class="manage-section">
-      <div class="manage-title">Tests / Stations</div>
-      <div class="tag-list" id="manage-tests"></div>
-      <div class="add-tag-row"><input type="text" id="new-test" placeholder="Add test/station..."><button class="btn" onclick="addSimple('tests','new-test','manage-tests')">+ Add</button></div>
+    <div class="form-row">
+      <div class="form-group"><label class="form-label">Bust (cm)</label><input type="number" id="m-bust" placeholder="95" step="0.5"></div>
+      <div class="form-group"><label class="form-label">Notițe</label><input type="text" id="m-notes" placeholder="opțional"></div>
     </div>
     <div class="modal-actions">
-      <button class="btn" onclick="closeModal('modal-manage')">Cancel</button>
-      <button class="btn btn-primary" onclick="saveConfigAndClose()">💾 Save & Close</button>
+      <button class="btn" onclick="closeModal('modal-masuratoare')">Anulează</button>
+      <button class="btn btn-primary" onclick="saveMasuratoare()">✓ Salvează</button>
     </div>
   </div>
 </div>
 
-<!-- Photo viewer -->
-<div id="modal-photo" style="display:none" class="modal-overlay" onclick="closeModal('modal-photo')">
-  <img id="modal-photo-img" style="max-width:90%;max-height:90vh;border-radius:10px">
+<!-- ANALIZA MODAL -->
+<div id="modal-analiza" style="display:none" class="modal-overlay">
+  <div class="modal">
+    <span class="modal-handle"></span>
+    <div class="modal-title">🩺 Adaugă analiză</div>
+    <div class="form-row">
+      <div class="form-group"><label class="form-label">Categorie</label>
+        <select id="a-cat">
+          <option value="homa">Profil metabolic HOMA</option>
+          <option value="ficat">Ficat & Hepatită B</option>
+          <option value="alte">Alte analize</option>
+        </select>
+      </div>
+      <div class="form-group"><label class="form-label">Data recoltare</label><input type="date" id="a-date"></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label class="form-label">Nume analiză</label><input type="text" id="a-name" placeholder="ex: HOMA-IR" list="analiza-suggestions">
+        <datalist id="analiza-suggestions">
+          <option value="HOMA-IR"><option value="HOMA-B"><option value="Insulină bazală">
+          <option value="Glicemie"><option value="HbA1c"><option value="ALT/TGP">
+          <option value="AST/TGO"><option value="Bilirubină totală"><option value="Ag HBs">
+          <option value="Ac Anti HBe"><option value="Colesterol total"><option value="LDL">
+          <option value="HDL"><option value="Trigliceride"><option value="TSH">
+          <option value="FT4"><option value="Feritină"><option value="Vitamina D3">
+          <option value="Magneziu"><option value="Zinc">
+        </datalist>
+      </div>
+      <div class="form-group"><label class="form-label">Unitate</label><input type="text" id="a-unit" placeholder="ex: mg/dL"></div>
+    </div>
+    <div class="form-row-3">
+      <div class="form-group"><label class="form-label">Valoare</label><input type="text" id="a-val"></div>
+      <div class="form-group"><label class="form-label">Ref. min</label><input type="number" id="a-refmin" step="0.01"></div>
+      <div class="form-group"><label class="form-label">Ref. max</label><input type="number" id="a-refmax" step="0.01"></div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Status</label>
+      <select id="a-status">
+        <option value="ok">✅ Normal</option>
+        <option value="warn">⚠️ Limită</option>
+        <option value="bad">❌ Anormal</option>
+      </select>
+    </div>
+    <div class="modal-actions">
+      <button class="btn" onclick="closeModal('modal-analiza')">Anulează</button>
+      <button class="btn btn-primary" onclick="saveAnaliza()">✓ Salvează</button>
+    </div>
+  </div>
+</div>
+
+<!-- MED MODAL -->
+<div id="modal-med" style="display:none" class="modal-overlay">
+  <div class="modal">
+    <span class="modal-handle"></span>
+    <div class="modal-title">💊 Adaugă medicament / supliment</div>
+    <div class="form-group"><label class="form-label">Nume</label><input type="text" id="med-name" placeholder="ex: Magneziu Bisglicinat 300mg"></div>
+    <div class="form-row">
+      <div class="form-group"><label class="form-label">Doză</label><input type="text" id="med-dose" placeholder="ex: 1 capsulă"></div>
+      <div class="form-group"><label class="form-label">Frecvență</label>
+        <select id="med-freq">
+          <option value="zilnic">Zilnic</option>
+          <option value="de 2x pe zi">De 2x pe zi</option>
+          <option value="de 3x pe zi">De 3x pe zi</option>
+          <option value="la 2 zile">La 2 zile</option>
+          <option value="săptămânal">Săptămânal</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label class="form-label">Ora reminder 1</label><input type="time" id="med-time1"></div>
+      <div class="form-group"><label class="form-label">Ora reminder 2 (opțional)</label><input type="time" id="med-time2"></div>
+    </div>
+    <div class="form-group"><label class="form-label">Note (când să iei, cu ce)</label><input type="text" id="med-notes" placeholder="ex: după masă, cu apă multă"></div>
+    <div class="modal-actions">
+      <button class="btn" onclick="closeModal('modal-med')">Anulează</button>
+      <button class="btn btn-primary" onclick="saveMed()">✓ Salvează</button>
+    </div>
+  </div>
 </div>
 
 <script>
 const API = 'https://script.google.com/macros/s/AKfycbzdKTvouX3f3bqV99jlHnV5iDxigEg6a3L08EQF_zjBqlo6nWiZ5KCkxsv2rAhaYyhZIQ/exec';
 
-const DEFAULT_CFG = {
-  projects: ['Twingo','Renault Trafic','Kangoo','Ducato'],
-  projectComponents: {
-    'Twingo': ['LED PES Bi-faza L','LED PES Bi-faza R','Heatsink Signaling L','Heatsink Signaling R','Driver Sub-Assy FR','Driver Module L','Driver Module R','LED Bi-Function L','LED Bi-Function R','Heatsink Sub-Assy L','Heatsink Sub-Assy R','Driver Sub-Assy XFK'],
-    'Renault Trafic': ['Heatsink Sub-Assy Comb FR Lamp L','Heatsink Sub-Assy Comb FR Lamp R','Driver Sub-Assy Comb FR Lamp'],
-    'Kangoo': [],
-    'Ducato': ['LB Module','HB Module','DRL Module L','DRL Module R','LDM Module']
-  },
-  issueTypes: ['Scratched','Missing part','Wrong assembly','Damaged','Contamination','Wrong orientation','Connector issue','Other'],
-  tests: ['Fotometrie','FCT','EOL','Visual inspection','Leak test','ESD test','Functional test','Other']
+// STATE
+let state = {
+  profile: { height: 175, age: 35, kcal: 1600, prot: 130, carb: 100, fat: 75 },
+  foods: [],       // {id, date, masa, name, kcal, prot, carb, fat}
+  masuratori: [],  // {id, date, weight, waist, hips, bust, notes}
+  analize: [],     // {id, date, cat, name, val, unit, refmin, refmax, status}
+  medicamente: [], // {id, name, dose, freq, time1, time2, notes, takenDates:[]}
+  freqFoods: []    // {name, kcal100, prot100, carb100, fat100}
 };
 
-let cfg = JSON.parse(JSON.stringify(DEFAULT_CFG));
-let issues = [];
-let manageSelectedProject = null;
+let currentDay = new Date();
+currentDay.setHours(0,0,0,0);
 
 function setStatus(cls, msg) {
   const el = document.getElementById('cloud-status');
-  el.className = 'cloud-status ' + cls;
-  el.innerHTML = cls === 'cloud-loading' ? `<span class="spinner"></span> ${msg}` : msg;
+  el.className = 'cloud-badge ' + cls;
+  el.innerHTML = cls==='loading' ? `<span class="spinner"></span> ${msg}` : msg;
 }
 
 async function apiGet(action) {
-  const r = await fetch(`${API}?action=${action}`);
-  return r.json();
+  const r = await fetch(`${API}?action=${action}`); return r.json();
 }
-
 async function apiPost(body) {
-  const r = await fetch(API, {method:'POST', body: JSON.stringify(body)});
-  return r.json();
+  const r = await fetch(API, {method:'POST', body: JSON.stringify(body)}); return r.json();
 }
 
 async function loadAll() {
-  setStatus('cloud-loading', 'Connecting...');
+  setStatus('loading','Conectare...');
   try {
     const res = await apiGet('getAll');
-    if (res.error) throw new Error(res.error);
-    issues = res.issues || [];
-    if (res.config && res.config.projects) {
-      cfg = res.config;
-      if (!cfg.projectComponents) cfg.projectComponents = DEFAULT_CFG.projectComponents;
-      if (!cfg.issueTypes) cfg.issueTypes = DEFAULT_CFG.issueTypes;
-      if (!cfg.tests) cfg.tests = DEFAULT_CFG.tests;
-    } else {
-      await apiPost({action:'saveConfig', ...cfg});
+    if(res.error) throw new Error(res.error);
+    if(res.healthData) {
+      const d = typeof res.healthData === 'string' ? JSON.parse(res.healthData) : res.healthData;
+      if(d.profile) state.profile = {...state.profile, ...d.profile};
+      if(d.foods) state.foods = d.foods;
+      if(d.masuratori) state.masuratori = d.masuratori;
+      if(d.analize) state.analize = d.analize;
+      if(d.medicamente) state.medicamente = d.medicamente;
+      if(d.freqFoods) state.freqFoods = d.freqFoods;
     }
-    setStatus('cloud-ok', '☁️ Google Sheets');
+    setStatus('ok','☁️ Conectat');
   } catch(e) {
-    setStatus('cloud-err', '⚠️ Offline mode');
-    try { const s = localStorage.getItem('qit_backup'); if(s){const d=JSON.parse(s);issues=d.issues||[];if(d.cfg)cfg=d.cfg;} } catch(e2){}
+    setStatus('err','⚠️ Offline');
+    try { const s=localStorage.getItem('health_backup'); if(s) state=JSON.parse(s); } catch(e2){}
   }
+  applyProfile();
   render();
 }
 
 function backup() {
-  try { localStorage.setItem('qit_backup', JSON.stringify({issues, cfg})); } catch(e){}
+  try { localStorage.setItem('health_backup', JSON.stringify(state)); } catch(e){}
 }
 
-function fmtDT(ts) {
-  const d=new Date(ts), p=n=>String(n).padStart(2,'0');
-  return `${p(d.getDate())}.${p(d.getMonth()+1)}.${d.getFullYear()} ${p(d.getHours())}:${p(d.getMinutes())}`;
+async function saveToCloud() {
+  setStatus('loading','Salvare...');
+  try {
+    await apiPost({action:'saveHealthData', healthData: JSON.stringify(state)});
+    setStatus('ok','☁️ Salvat');
+    backup();
+  } catch(e) { setStatus('err','⚠️ Eroare'); }
 }
 
-function comps(proj) { return cfg.projectComponents[proj] || []; }
-
-function checkOther() {
-  const v = document.getElementById('m-type').value;
-  document.getElementById('other-field').style.display = v==='Other' ? 'block' : 'none';
-  if (v!=='Other') document.getElementById('m-other').value = '';
+// DATE
+function fmtDate(d) {
+  const p=n=>String(n).padStart(2,'0');
+  return `${p(d.getDate())}.${p(d.getMonth()+1)}.${d.getFullYear()}`;
+}
+function toISO(d) {
+  const p=n=>String(n).padStart(2,'0');
+  return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}`;
+}
+function fromISO(s) {
+  const [y,m,d]=s.split('-').map(Number); return new Date(y,m-1,d);
 }
 
-function onModalProjectChange() {
-  const proj = document.getElementById('m-project').value;
-  const c = comps(proj);
-  document.getElementById('m-comp').innerHTML = c.length ? c.map(x=>`<option>${x}</option>`).join('') : '<option>— no components yet —</option>';
+function changeDay(delta) {
+  currentDay.setDate(currentDay.getDate()+delta);
+  renderJurnal();
 }
 
-function onFilterProjectChange() {
-  const proj = document.getElementById('f-project').value;
-  const c = proj ? comps(proj) : [...new Set(Object.values(cfg.projectComponents).flat())];
-  document.getElementById('f-comp').innerHTML = '<option value="">All</option>' + c.map(x=>`<option>${x}</option>`).join('');
-  renderList();
+function updateDateLabel() {
+  const today = new Date(); today.setHours(0,0,0,0);
+  const diff = Math.round((currentDay-today)/(1000*60*60*24));
+  let label = fmtDate(currentDay);
+  if(diff===0) label += ' — Azi';
+  else if(diff===-1) label += ' — Ieri';
+  document.getElementById('date-label').textContent = label;
 }
 
-function renderStats() {
-  const t=issues.length, nok=issues.filter(i=>i.status==='NOK').length, ok=issues.filter(i=>i.status==='OK').length;
-  const pr=[...new Set(issues.map(i=>i.project))].length;
-  document.getElementById('stats').innerHTML=`
-    <div class="stat"><div class="stat-num">${t}</div><div class="stat-label">Total</div></div>
-    <div class="stat"><div class="stat-num" style="color:#ff6b6b">${nok}</div><div class="stat-label">NOK</div></div>
-    <div class="stat"><div class="stat-num" style="color:#6bcb6b">${ok}</div><div class="stat-label">OK</div></div>
-    <div class="stat"><div class="stat-num">${pr}</div><div class="stat-label">Projects</div></div>`;
+// PROFILE
+function applyProfile() {
+  document.getElementById('set-height').value = state.profile.height;
+  document.getElementById('set-age').value = state.profile.age;
+  document.getElementById('set-kcal').value = state.profile.kcal;
+  document.getElementById('set-prot').value = state.profile.prot;
+  document.getElementById('set-carb').value = state.profile.carb;
+  document.getElementById('set-fat').value = state.profile.fat;
+}
+function saveProfile() {
+  state.profile = {
+    height: +document.getElementById('set-height').value,
+    age: +document.getElementById('set-age').value,
+    kcal: +document.getElementById('set-kcal').value,
+    prot: +document.getElementById('set-prot').value,
+    carb: +document.getElementById('set-carb').value,
+    fat: +document.getElementById('set-fat').value
+  };
+  backup();
 }
 
-function renderFilters() {
-  const fp=document.getElementById('f-project'), cur=fp.value;
-  fp.innerHTML='<option value="">All</option>'+cfg.projects.map(p=>`<option>${p}</option>`).join('');
-  if(cur) fp.value=cur;
-  onFilterProjectChange();
-  document.getElementById('f-type').innerHTML='<option value="">All</option>'+cfg.issueTypes.map(t=>`<option>${t}</option>`).join('');
-  document.getElementById('f-test').innerHTML='<option value="">All</option>'+cfg.tests.map(t=>`<option>${t}</option>`).join('');
-  const mp=document.getElementById('m-project');
-  if(mp){mp.innerHTML=cfg.projects.map(p=>`<option>${p}</option>`).join('');onModalProjectChange();}
-  const mt=document.getElementById('m-type');
-  if(mt){mt.innerHTML=cfg.issueTypes.map(t=>`<option>${t}</option>`).join('');checkOther();}
-  const mte=document.getElementById('m-test');
-  if(mte) mte.innerHTML=['—',...cfg.tests].map(t=>`<option>${t}</option>`).join('');
+// TABS
+function switchTab(tab) {
+  document.querySelectorAll('.nav-btn').forEach((b,i)=>b.classList.toggle('active',['jurnal','masuratori','analize','medicamente','setari'][i]===tab));
+  document.querySelectorAll('.tab-content').forEach(t=>t.classList.remove('active'));
+  document.getElementById('tab-'+tab).classList.add('active');
+  render();
 }
 
-function renderList() {
-  const fp=document.getElementById('f-project').value, fc=document.getElementById('f-comp').value;
-  const fs=document.getElementById('f-status').value, ft=document.getElementById('f-type').value;
-  const fte=document.getElementById('f-test').value, ff=document.getElementById('f-from').value, fto=document.getElementById('f-to').value;
-  let list=[...issues].sort((a,b)=>b.ts-a.ts);
-  if(fp) list=list.filter(i=>i.project===fp);
-  if(fc) list=list.filter(i=>i.component===fc);
-  if(fs) list=list.filter(i=>i.status===fs);
-  if(ft) list=list.filter(i=>i.type===ft);
-  if(fte) list=list.filter(i=>i.test===fte);
-  if(ff) list=list.filter(i=>new Date(i.ts)>=new Date(ff));
-  if(fto) list=list.filter(i=>new Date(i.ts)<=new Date(fto+'T23:59:59'));
-  const el=document.getElementById('issue-list');
-  if(!list.length){el.innerHTML='<div class="empty">✅ No issues found</div>';return;}
-  el.innerHTML=list.map(issue=>{
-    const tl=issue.type==='Other'&&issue.other?`Other — ${issue.other}`:issue.type;
-    return `<div class="issue-card ${issue.status.toLowerCase()}">
-      <div class="issue-header">
+// RENDER ALL
+function render() { renderJurnal(); renderMasuratori(); renderAnalize(); renderMedicamente(); renderSetari(); }
+
+// JURNAL
+function renderJurnal() {
+  updateDateLabel();
+  const dayISO = toISO(currentDay);
+  const dayFoods = state.foods.filter(f=>f.date===dayISO);
+  const totals = dayFoods.reduce((acc,f)=>({kcal:acc.kcal+(+f.kcal||0),prot:acc.prot+(+f.prot||0),carb:acc.carb+(+f.carb||0),fat:acc.fat+(+f.fat||0)}),{kcal:0,prot:0,carb:0,fat:0});
+  const p = state.profile;
+
+  ['kcal','prot','carb','fat'].forEach(k=>{
+    document.getElementById('s-'+k).textContent = Math.round(totals[k]);
+    document.getElementById('b-'+k).textContent = Math.round(totals[k]);
+  });
+  const targets = {kcal:p.kcal,prot:p.prot,carb:p.carb,fat:p.fat};
+  ['kcal','prot','carb','fat'].forEach(k=>{
+    const pct = Math.min(100,Math.round((totals[k]/targets[k])*100));
+    document.getElementById('bar-'+k).style.width = pct+'%';
+  });
+
+  const meals = ['Mic dejun','Prânz','Cină','Gustare'];
+  const container = document.getElementById('food-log-container');
+  if(!dayFoods.length) {
+    container.innerHTML = '<div class="empty"><span class="empty-icon">🥗</span>Niciun aliment adăugat azi</div>';
+    return;
+  }
+  let html = '';
+  meals.forEach(meal => {
+    const mealFoods = dayFoods.filter(f=>f.masa===meal);
+    if(!mealFoods.length) return;
+    html += `<div class="meal-label">${meal}</div><div class="food-log">`;
+    mealFoods.forEach(f=>{
+      html += `<div class="food-item">
         <div>
-          <div class="issue-title-text">${tl}</div>
-          <div class="datetime-badge">📅 ${fmtDT(issue.ts)}${issue.test&&issue.test!=='—'?` · 🧪 ${issue.test}`:''}</div>
+          <div class="food-name">${f.name}</div>
+          <div class="food-meta">${f.qty?f.qty+'g · ':''}P:${f.prot||0}g · C:${f.carb||0}g · G:${f.fat||0}g</div>
         </div>
-        <span class="badge badge-${issue.status.toLowerCase()}">${issue.status}</span>
+        <div style="display:flex;align-items:center;gap:8px">
+          <span class="food-kcal">${f.kcal} kcal</span>
+          <button class="food-delete" onclick="deleteFood(${f.id})">×</button>
+        </div>
+      </div>`;
+    });
+    html += '</div>';
+  });
+  container.innerHTML = html;
+}
+
+function calcFoodMacros() {
+  const qty = +document.getElementById('f-qty').value||0;
+  const kcal100 = +document.getElementById('f-kcal100').value||0;
+  if(qty && kcal100) document.getElementById('f-kcal').value = Math.round(qty*kcal100/100);
+}
+
+function showFoodModal() {
+  // Populate datalist
+  const dl = document.getElementById('food-suggestions');
+  dl.innerHTML = state.freqFoods.map(f=>`<option value="${f.name}">`).join('');
+  document.getElementById('modal-food').style.display='flex';
+}
+
+function saveFood() {
+  const name = document.getElementById('f-name').value.trim();
+  if(!name) return;
+  const food = {
+    id: Date.now(),
+    date: toISO(currentDay),
+    masa: document.getElementById('f-masa').value,
+    name,
+    qty: document.getElementById('f-qty').value,
+    kcal: +document.getElementById('f-kcal').value||0,
+    prot: +document.getElementById('f-prot').value||0,
+    carb: +document.getElementById('f-carb').value||0,
+    fat: +document.getElementById('f-fat').value||0
+  };
+  state.foods.push(food);
+  backup();
+  closeModal('modal-food');
+  ['f-name','f-qty','f-kcal100','f-kcal','f-prot','f-carb','f-fat'].forEach(id=>document.getElementById(id).value='');
+  renderJurnal();
+}
+
+function deleteFood(id) {
+  state.foods = state.foods.filter(f=>f.id!==id);
+  backup(); renderJurnal();
+}
+
+// MASURATORI
+function renderMasuratori() {
+  const list = [...state.masuratori].sort((a,b)=>b.date.localeCompare(a.date));
+  const el = document.getElementById('masuratori-list');
+  if(!list.length) {
+    el.innerHTML='<div class="empty"><span class="empty-icon">⚖️</span>Nicio măsurătoare încă</div>';
+    document.getElementById('imc-display').innerHTML='<div class="imc-val">—</div><div class="imc-label">Adaugă greutatea pentru calcul</div>';
+    document.getElementById('weight-chart').innerHTML='';
+    return;
+  }
+  // IMC
+  const latest = list[0];
+  if(latest.weight) {
+    const h = state.profile.height/100;
+    const imc = (latest.weight/(h*h)).toFixed(1);
+    let imcLabel = imc<18.5?'Subponderal 🩵':imc<25?'Greutate normală 💚':imc<30?'Supraponderal ⚠️':'Obezitate ❗';
+    document.getElementById('imc-display').innerHTML=`<div class="imc-val">${imc}</div><div class="imc-label">${imcLabel} · ${latest.weight} kg</div>`;
+  }
+  // Chart
+  const chartData = list.slice(0,10).reverse().filter(m=>m.weight);
+  const maxW = Math.max(...chartData.map(m=>+m.weight));
+  const minW = Math.min(...chartData.map(m=>+m.weight));
+  const range = maxW-minW||1;
+  document.getElementById('weight-chart').innerHTML = chartData.map(m=>{
+    const pct = Math.max(10,Math.round(((m.weight-minW)/range)*80)+10);
+    return `<div class="chart-bar-wrap">
+      <div class="chart-bar" style="height:${pct}px"></div>
+      <div class="chart-bar-label">${m.weight}kg</div>
+    </div>`;
+  }).join('');
+  // List
+  el.innerHTML = list.slice(0,10).map(m=>`
+    <div class="masuratoare-row">
+      <div>
+        <div class="masuratoare-label">${m.weight?'⚖️ '+m.weight+' kg ':''} ${m.waist?'· T:'+m.waist+'cm ':''} ${m.hips?'· Ș:'+m.hips+'cm ':''} ${m.bust?'· B:'+m.bust+'cm ':''}</div>
+        <div class="masuratoare-date">${m.date} ${m.notes?'· '+m.notes:''}</div>
       </div>
-      <div class="issue-meta">
-        <span class="badge badge-project">🏭 ${issue.project}</span>
-        <span class="badge badge-comp">🔧 ${issue.component}</span>
-        ${issue.test&&issue.test!=='—'?`<span class="badge badge-test">🧪 ${issue.test}</span>`:''}
+      <button class="food-delete" onclick="deleteMasuratoare(${m.id})">×</button>
+    </div>`).join('');
+}
+
+function showMasuratoareModal() {
+  document.getElementById('m-date').value = toISO(new Date());
+  document.getElementById('modal-masuratoare').style.display='flex';
+}
+function saveMasuratoare() {
+  const m = {
+    id:Date.now(),
+    date:document.getElementById('m-date').value,
+    weight:document.getElementById('m-weight').value,
+    waist:document.getElementById('m-waist').value,
+    hips:document.getElementById('m-hips').value,
+    bust:document.getElementById('m-bust').value,
+    notes:document.getElementById('m-notes').value
+  };
+  state.masuratori.push(m); backup(); closeModal('modal-masuratoare'); renderMasuratori();
+}
+function deleteMasuratoare(id) {
+  state.masuratori=state.masuratori.filter(m=>m.id!==id); backup(); renderMasuratori();
+}
+
+// ANALIZE
+function renderAnalize() {
+  const cats = { homa: 'analize-homa', ficat: 'analize-ficat', alte: 'analize-alte' };
+  Object.entries(cats).forEach(([cat, elId])=>{
+    const items = state.analize.filter(a=>a.cat===cat).sort((a,b)=>b.date.localeCompare(a.date));
+    const el = document.getElementById(elId);
+    if(!items.length){el.innerHTML='<div class="empty" style="padding:1rem;grid-column:1/-1">Nicio analiză adăugată</div>';return;}
+    // Group by name, take latest
+    const byName = {};
+    items.forEach(a=>{ if(!byName[a.name]) byName[a.name]=a; });
+    el.innerHTML = Object.values(byName).map(a=>`
+      <div class="analiza-card">
+        <div class="analiza-status status-${a.status}"></div>
+        <div class="analiza-name">${a.name}</div>
+        <div><span class="analiza-val">${a.val}</span><span class="analiza-unit">${a.unit||''}</span></div>
+        <div class="analiza-ref">${a.refmin||a.refmax?`Ref: ${a.refmin||''}${a.refmin&&a.refmax?' – ':''}${a.refmax||''}`:''} ${a.date}</div>
+        <button class="food-delete" onclick="deleteAnaliza(${a.id})" style="position:absolute;bottom:6px;right:6px">×</button>
+      </div>`).join('');
+  });
+}
+
+function showAnalizaModal() {
+  document.getElementById('a-date').value = toISO(new Date());
+  document.getElementById('modal-analiza').style.display='flex';
+}
+function saveAnaliza() {
+  const a = {
+    id:Date.now(),
+    date:document.getElementById('a-date').value,
+    cat:document.getElementById('a-cat').value,
+    name:document.getElementById('a-name').value.trim(),
+    val:document.getElementById('a-val').value.trim(),
+    unit:document.getElementById('a-unit').value.trim(),
+    refmin:document.getElementById('a-refmin').value,
+    refmax:document.getElementById('a-refmax').value,
+    status:document.getElementById('a-status').value
+  };
+  if(!a.name||!a.val) return;
+  state.analize.push(a); backup(); closeModal('modal-analiza'); renderAnalize();
+}
+function deleteAnaliza(id) {
+  state.analize=state.analize.filter(a=>a.id!==id); backup(); renderAnalize();
+}
+
+// MEDICAMENTE
+function renderMedicamente() {
+  const el = document.getElementById('med-list');
+  if(!state.medicamente.length){el.innerHTML='<div class="empty"><span class="empty-icon">💊</span>Niciun medicament adăugat</div>';return;}
+  const todayISO = toISO(new Date());
+  el.innerHTML = state.medicamente.map(m=>{
+    const taken = (m.takenDates||[]).includes(todayISO);
+    return `<div class="med-card">
+      <div class="med-icon">💊</div>
+      <div class="med-info">
+        <div class="med-name">${m.name}</div>
+        <div class="med-schedule">${m.dose} · ${m.freq} ${m.time1?'· ⏰ '+m.time1:''}${m.time2?' / '+m.time2:''}</div>
+        ${m.notes?`<div class="med-schedule">${m.notes}</div>`:''}
       </div>
-      ${issue.notes?`<div class="issue-desc">${issue.notes}</div>`:''}
-      <div class="issue-photos">
-        ${issue.photoOk?`<div style="text-align:center"><img src="${issue.photoOk}" class="photo-thumb" onclick="openPhoto('${issue.photoOk}')"><div style="font-size:10px;color:#6bcb6b;margin-top:2px">OK</div></div>`:'<div class="photo-placeholder">📷<span>No OK</span></div>'}
-        ${issue.photoNok?`<div style="text-align:center"><img src="${issue.photoNok}" class="photo-thumb" onclick="openPhoto('${issue.photoNok}')"><div style="font-size:10px;color:#ff6b6b;margin-top:2px">NOK</div></div>`:'<div class="photo-placeholder">📷<span>No NOK</span></div>'}
-      </div>
-      <div class="issue-actions">
-        <button class="btn btn-danger" onclick="deleteIssue(${issue.id})" style="font-size:12px;padding:5px 10px">🗑 Delete</button>
-      </div>
+      <button class="med-taken ${taken?'done':''}" onclick="toggleMedTaken(${m.id})">${taken?'✓ Luat':'○ Ia'}</button>
+      <button class="med-delete" onclick="deleteMed(${m.id})">×</button>
     </div>`;
   }).join('');
 }
 
-function renderManage() {
-  document.getElementById('manage-projects').innerHTML=cfg.projects.map((p,i)=>`<span class="tag-item">${p}<span class="tag-remove" onclick="removeProject(${i})">×</span></span>`).join('');
-  document.getElementById('manage-types').innerHTML=cfg.issueTypes.map((t,i)=>`<span class="tag-item">${t}<span class="tag-remove" onclick="removeSimple('issueTypes',${i})">×</span></span>`).join('');
-  document.getElementById('manage-tests').innerHTML=cfg.tests.map((t,i)=>`<span class="tag-item">${t}<span class="tag-remove" onclick="removeSimple('tests',${i})">×</span></span>`).join('');
-  if(!manageSelectedProject&&cfg.projects.length) manageSelectedProject=cfg.projects[0];
-  document.getElementById('project-tabs').innerHTML=cfg.projects.map(p=>`<div class="project-tab ${p===manageSelectedProject?'active':''}" onclick="selectManageProject('${p}')">${p}</div>`).join('');
-  renderManageComps();
+function toggleMedTaken(id) {
+  const todayISO = toISO(new Date());
+  const med = state.medicamente.find(m=>m.id===id);
+  if(!med) return;
+  if(!med.takenDates) med.takenDates=[];
+  if(med.takenDates.includes(todayISO)) med.takenDates=med.takenDates.filter(d=>d!==todayISO);
+  else med.takenDates.push(todayISO);
+  backup(); renderMedicamente();
 }
 
-function selectManageProject(p){manageSelectedProject=p;renderManage();}
-
-function renderManageComps() {
-  const c=manageSelectedProject?(cfg.projectComponents[manageSelectedProject]||[]):[];
-  document.getElementById('manage-comps').innerHTML=c.length?c.map((x,i)=>`<span class="tag-item">${x}<span class="tag-remove" onclick="removeComp(${i})">×</span></span>`).join(''):'<span style="font-size:12px;color:#888">No components yet</span>';
+function showMedModal() { document.getElementById('modal-med').style.display='flex'; }
+function saveMed() {
+  const m = {
+    id:Date.now(),
+    name:document.getElementById('med-name').value.trim(),
+    dose:document.getElementById('med-dose').value.trim(),
+    freq:document.getElementById('med-freq').value,
+    time1:document.getElementById('med-time1').value,
+    time2:document.getElementById('med-time2').value,
+    notes:document.getElementById('med-notes').value.trim(),
+    takenDates:[]
+  };
+  if(!m.name) return;
+  state.medicamente.push(m); backup(); closeModal('modal-med'); renderMedicamente();
+}
+function deleteMed(id) {
+  state.medicamente=state.medicamente.filter(m=>m.id!==id); backup(); renderMedicamente();
 }
 
-function addProject(){
-  const v=document.getElementById('new-project').value.trim();
-  if(!v||cfg.projects.includes(v)) return;
-  cfg.projects.push(v); cfg.projectComponents[v]=[];
-  document.getElementById('new-project').value=''; renderManage(); renderFilters();
+// SETARI
+function renderSetari() {
+  const el = document.getElementById('manage-foods');
+  if(!state.freqFoods.length){el.innerHTML='<span style="font-size:12px;color:var(--text3)">Niciun aliment frecvent</span>';return;}
+  el.innerHTML = state.freqFoods.map((f,i)=>`<span class="tag-item">${f.name} · ${f.kcal100} kcal<span class="tag-remove" onclick="removeFreqFood(${i})">×</span></span>`).join('');
+}
+function addFreqFood() {
+  const name = document.getElementById('new-food-name').value.trim();
+  const kcal = document.getElementById('new-food-kcal').value;
+  if(!name||!kcal) return;
+  state.freqFoods.push({name,kcal100:+kcal});
+  document.getElementById('new-food-name').value='';
+  document.getElementById('new-food-kcal').value='';
+  backup(); renderSetari();
+}
+function removeFreqFood(i) {
+  state.freqFoods.splice(i,1); backup(); renderSetari();
 }
 
-function removeProject(i){
-  const p=cfg.projects[i]; cfg.projects.splice(i,1); delete cfg.projectComponents[p];
-  if(manageSelectedProject===p) manageSelectedProject=cfg.projects[0]||null;
-  renderManage(); renderFilters();
-}
-
-function addComp(){
-  const v=document.getElementById('new-comp').value.trim();
-  if(!v||!manageSelectedProject) return;
-  if(!cfg.projectComponents[manageSelectedProject]) cfg.projectComponents[manageSelectedProject]=[];
-  if(!cfg.projectComponents[manageSelectedProject].includes(v)) cfg.projectComponents[manageSelectedProject].push(v);
-  document.getElementById('new-comp').value=''; renderManageComps(); renderFilters();
-}
-
-function removeComp(i){
-  if(!manageSelectedProject) return;
-  cfg.projectComponents[manageSelectedProject].splice(i,1); renderManageComps(); renderFilters();
-}
-
-function addSimple(key,inputId){
-  const v=document.getElementById(inputId).value.trim();
-  if(!v||cfg[key].includes(v)) return;
-  cfg[key].push(v); document.getElementById(inputId).value=''; renderManage(); renderFilters();
-}
-
-function removeSimple(key,i){ cfg[key].splice(i,1); renderManage(); renderFilters(); }
-
-async function saveConfigAndClose(){
-  setStatus('cloud-loading','Saving...');
-  try { await apiPost({action:'saveConfig',...cfg}); setStatus('cloud-ok','☁️ Google Sheets'); } catch(e){ setStatus('cloud-err','⚠️ Save failed'); }
-  backup(); closeModal('modal-manage');
-}
-
-function previewPhoto(inputId,previewId){
-  const file=document.getElementById(inputId).files[0]; if(!file) return;
-  const r=new FileReader(); r.onload=e=>{const img=document.getElementById(previewId);img.src=e.target.result;img.style.display='block';}; r.readAsDataURL(file);
-}
-
-function getPhotoData(inputId){
-  return new Promise(resolve=>{
-    const file=document.getElementById(inputId).files[0]; if(!file) return resolve(null);
-    const r=new FileReader(); r.onload=e=>resolve(e.target.result); r.readAsDataURL(file);
-  });
-}
-
-async function saveIssue(){
-  const type=document.getElementById('m-type').value, other=document.getElementById('m-other').value.trim();
-  if(type==='Other'&&!other){document.getElementById('m-other').style.borderColor='#E24B4A';document.getElementById('m-other').focus();return;}
-  document.getElementById('m-other').style.borderColor='';
-  const btn=document.getElementById('btn-save'); btn.disabled=true; btn.innerHTML='<span class="spinner"></span> Saving...';
-  const photoOk=await getPhotoData('photo-ok'), photoNok=await getPhotoData('photo-nok');
-  const issue={id:Date.now(),ts:Date.now(),project:document.getElementById('m-project').value,component:document.getElementById('m-comp').value,status:document.getElementById('m-status').value,test:document.getElementById('m-test').value,type,other,notes:document.getElementById('m-notes').value.trim(),photoOk,photoNok};
-  issues.push(issue); backup();
-  try { await apiPost({action:'addIssue',...issue}); setStatus('cloud-ok','☁️ Google Sheets'); } catch(e){ setStatus('cloud-err','⚠️ Saved locally'); }
-  btn.disabled=false; btn.innerHTML='✓ Save Issue';
-  closeModal('modal-add');
-  ['m-other','m-notes'].forEach(id=>document.getElementById(id).value='');
-  ['photo-ok','photo-nok'].forEach(id=>document.getElementById(id).value='');
-  ['prev-ok','prev-nok'].forEach(id=>document.getElementById(id).style.display='none');
-  document.getElementById('other-field').style.display='none';
-  render();
-}
-
-async function deleteIssue(id){
-  issues=issues.filter(i=>i.id!=id); backup(); render();
-  try { await apiPost({action:'deleteIssue',id}); setStatus('cloud-ok','☁️ Google Sheets'); } catch(e){ setStatus('cloud-err','⚠️ Delete local only'); }
-}
-
-function showAddModal(){renderFilters();document.getElementById('modal-add').style.display='flex';}
-function showManage(){renderManage();document.getElementById('modal-manage').style.display='flex';}
-function closeModal(id){document.getElementById(id).style.display='none';render();}
-function openPhoto(src){document.getElementById('modal-photo-img').src=src;document.getElementById('modal-photo').style.display='flex';}
-function render(){renderStats();renderFilters();renderList();}
+function closeModal(id) { document.getElementById(id).style.display='none'; }
 
 loadAll();
 </script>
